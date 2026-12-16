@@ -22,6 +22,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',mo
 .steps p code,.steps li code,.tool p code,.advice code,.note-box code,.expect code{white-space:normal;overflow-wrap:anywhere}
 header.top{position:sticky;top:0;z-index:10;background:rgba(254,253,251,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 header.top .wrap{min-height:68px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.brand-logo{display:block;height:40px;width:auto}
 .mark{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
 .mark i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--poppy);font-style:normal;font-weight:700;font-size:15px}
 .sep{width:1px;height:22px;background:var(--line)}
@@ -129,12 +130,13 @@ html[data-os="mac"] [data-os="win"],html[data-os="win"] [data-os="mac"]{display:
   dl.kv{grid-template-columns:1fr;gap:0 0}
   dl.kv dd{margin-bottom:8px}
 }
+@media (max-width:640px){.brand-logo{height:32px}}
 @media print{.os-switch,.copy,header.top{position:static}html[data-os] [data-os]{display:revert!important}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <span class="mark"><i aria-hidden="true">ai</i> Formation RAG</span>
+  <img class="brand-logo" src="logo-devoteam-leap.png" alt="Devoteam Leap" width="280" height="70">
   <span class="sep" aria-hidden="true"></span>
   <span class="prog">Installation et configuration <small>/ Environnement local</small></span>
   <div class="os-switch" role="group" aria-label="Choisir votre système">

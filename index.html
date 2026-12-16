@@ -22,6 +22,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',mo
 .steps p code,.steps li code,.tool p code,.advice code,.note-box code,.expect code{white-space:normal;overflow-wrap:anywhere}
 header.top{position:sticky;top:0;z-index:10;background:rgba(254,253,251,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 header.top .wrap{min-height:68px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.dl-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .brand-logo{display:block;height:40px;width:auto}
 .mark{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
 .mark i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--poppy);font-style:normal;font-weight:700;font-size:15px}
@@ -186,6 +187,11 @@ html[data-os="mac"] [data-os="win"],html[data-os="win"] [data-os="mac"]{display:
       <div class="tool wide"><span class="tag">À savoir</span><h3>Embeddings : de quoi parle-t-on ?</h3><p>Un embedding transforme un texte en une liste de nombres (un vecteur) qui représente son sens. Deux textes proches par le sens ont des vecteurs proches. C’est ce qui permet à Qdrant de retrouver les bons passages. Dans cette formation, chaque vecteur compte <strong>1024</strong> dimensions.</p></div>
     </div>
     <div class="advice"><b>Choisissez votre système</b>En haut de la page, sélectionnez <strong>macOS</strong> ou <strong>Windows</strong> : les consignes et les commandes s’adaptent. Sur macOS, ouvrez l’application <strong>Terminal</strong> (Applications › Utilitaires, ou recherchez « Terminal » avec Spotlight). Sur Windows, ouvrez <strong>PowerShell</strong> (menu Démarrer, recherchez « PowerShell »).</div>
+    <div class="advice" id="telechargements"><b>Téléchargements directs</b>
+      <span data-os="mac">Docker Desktop : <a href="https://desktop.docker.com/mac/main/arm64/Docker.dmg">Mac Apple silicon</a> ou <a href="https://desktop.docker.com/mac/main/amd64/Docker.dmg">Mac Intel</a>. Ollama : <a href="https://ollama.com/download/Ollama.dmg">Ollama.dmg</a>.</span>
+      <span data-os="win">Docker Desktop : <a href="https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe">installeur Windows</a>. Ollama : <a href="https://ollama.com/download/OllamaSetup.exe">OllamaSetup.exe</a>.</span>
+      n8n et Qdrant n’ont pas d’installeur : Docker les télécharge avec <code>docker pull docker.n8n.io/n8nio/n8n</code> et <code>docker pull qdrant/qdrant</code>. Le workflow se télécharge à l’<a href="#n8n-config">étape 6</a>.
+    </div>
   </div>
 </div></section>
 
@@ -206,8 +212,12 @@ html[data-os="mac"] [data-os="win"],html[data-os="win"] [data-os="mac"]{display:
 <section class="block tint" id="docker"><div class="wrap sec-head">
   <div><span class="eyebrow">Étape 1</span><h2>Installer et démarrer Docker Desktop</h2><p class="intro">Docker Desktop doit être ouvert chaque fois que vous utilisez n8n ou Qdrant.</p></div>
   <ol class="steps">
-    <li data-os="mac"><div><h3>Télécharger Docker Desktop pour Mac</h3><p>Téléchargez l’installeur correspondant à votre Mac sur <a href="https://www.docker.com/products/docker-desktop/">docker.com/products/docker-desktop</a> : <em>Mac with Apple silicon</em> pour les Mac M1, M2, M3, M4…, <em>Mac with Intel chip</em> pour les plus anciens. Pour connaître votre puce : menu Pomme › À propos de ce Mac.</p></div></li>
-    <li data-os="win"><div><h3>Télécharger Docker Desktop pour Windows</h3><p>Téléchargez l’installeur sur <a href="https://www.docker.com/products/docker-desktop/">docker.com/products/docker-desktop</a> (version Windows, AMD64).</p></div></li>
+    <li data-os="mac"><div><h3>Télécharger Docker Desktop pour Mac</h3><p>Choisissez l’installeur correspondant à votre Mac : <em>Apple silicon</em> pour les Mac M1, M2, M3, M4…, <em>Intel</em> pour les plus anciens. Pour connaître votre puce : menu Pomme › À propos de ce Mac.</p>
+      <p class="dl-row"><a class="btn primary small" href="https://desktop.docker.com/mac/main/arm64/Docker.dmg">Télécharger pour Mac Apple silicon</a><a class="btn secondary small" href="https://desktop.docker.com/mac/main/amd64/Docker.dmg">Télécharger pour Mac Intel</a></p>
+    </div></li>
+    <li data-os="win"><div><h3>Télécharger Docker Desktop pour Windows</h3><p>L’installeur Windows, version AMD64.</p>
+      <p class="dl-row"><a class="btn primary small" href="https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe">Télécharger Docker Desktop pour Windows</a></p>
+    </div></li>
     <li data-os="mac"><div><h3>Installer l’application</h3><p>Ouvrez le fichier <code>.dmg</code> téléchargé, puis glissez <strong>Docker</strong> dans le dossier <strong>Applications</strong>.</p></div></li>
     <li data-os="win"><div><h3>Installer l’application</h3><p>Lancez <code>Docker Desktop Installer.exe</code> et suivez l’assistant en gardant les options proposées (WSL 2). Redémarrez l’ordinateur si l’installeur le demande.</p></div></li>
     <li><div><h3>Démarrer Docker Desktop</h3><p data-os="mac">Ouvrez <strong>Docker</strong> depuis le dossier Applications (ou avec Spotlight). Acceptez les conditions, puis attendez que l’icône de Docker dans la barre de menus indique que Docker est démarré.</p><p data-os="win">Ouvrez <strong>Docker Desktop</strong> depuis le menu Démarrer. Acceptez les conditions, puis attendez que Docker indique qu’il est démarré (<em>Engine running</em>).</p></div></li>
@@ -220,7 +230,8 @@ html[data-os="mac"] [data-os="win"],html[data-os="win"] [data-os="mac"]{display:
 <section class="block" id="n8n"><div class="wrap sec-head">
   <div><span class="eyebrow">Étape 2</span><h2>Lancer n8n</h2><p class="intro">n8n est lancé dans Docker, accessible uniquement depuis votre ordinateur. La version utilisée pour préparer cette procédure est la 3.6.5.</p></div>
   <ol class="steps">
-    <li><div><h3>Créer et démarrer le conteneur n8n</h3><p>Copiez cette commande et collez-la dans le terminal. Au premier lancement, Docker télécharge l’image de n8n, ce qui peut prendre quelques minutes.</p>
+    <li><div><h3>Créer et démarrer le conteneur n8n</h3><p>Copiez cette commande et collez-la dans le terminal. Au premier lancement, Docker télécharge l’image de n8n, ce qui peut prendre quelques minutes. Vous pouvez aussi télécharger l’image à l’avance :</p>
+      <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell · télécharger l’image n8n</span><button type="button" class="copy">Copier</button></div><pre><code>docker pull docker.n8n.io/n8nio/n8n</code></pre></div>
       <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell · identique sur macOS et Windows</span><button type="button" class="copy">Copier</button></div><pre><code>docker run -d --name n8n --restart unless-stopped -p 127.0.0.1:5678:5678 -e GENERIC_TIMEZONE=Europe/Paris -e TZ=Europe/Paris -e N8N_SECURE_COOKIE=false -v n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n</code></pre></div>
       <ul class="plain">
         <li><code>--name n8n</code> : le nom du conteneur.</li>
@@ -243,8 +254,12 @@ html[data-os="mac"] [data-os="win"],html[data-os="win"] [data-os="mac"]{display:
 <section class="block tint" id="ollama"><div class="wrap sec-head">
   <div><span class="eyebrow">Étape 3</span><h2>Installer Ollama</h2><p class="intro">Ollama fait tourner les modèles d’IA sur votre ordinateur. Son API est disponible sur <code>http://localhost:11434</code>. La version utilisée pour préparer cette procédure est la 0.40.14.</p></div>
   <ol class="steps">
-    <li data-os="mac"><div><h3>Télécharger et installer Ollama</h3><p>Téléchargez Ollama sur <a href="https://ollama.com/download">ollama.com/download</a>, ouvrez le fichier et placez <strong>Ollama</strong> dans Applications. Lancez ensuite l’application : son icône apparaît dans la barre de menus.</p></div></li>
-    <li data-os="win"><div><h3>Télécharger et installer Ollama</h3><p>Téléchargez <code>OllamaSetup.exe</code> sur <a href="https://ollama.com/download">ollama.com/download</a> et lancez-le. L’installation ne demande pas de droits administrateur. Une fois installé, Ollama tourne en arrière-plan et la commande <code>ollama</code> est disponible dans PowerShell.</p></div></li>
+    <li data-os="mac"><div><h3>Télécharger et installer Ollama</h3><p>Téléchargez le fichier <code>Ollama.dmg</code>, ouvrez-le et placez <strong>Ollama</strong> dans Applications. Lancez ensuite l’application : son icône apparaît dans la barre de menus.</p>
+      <p class="dl-row"><a class="btn primary small" href="https://ollama.com/download/Ollama.dmg">Télécharger Ollama pour macOS</a></p>
+    </div></li>
+    <li data-os="win"><div><h3>Télécharger et installer Ollama</h3><p>Téléchargez <code>OllamaSetup.exe</code> et lancez-le. L’installation ne demande pas de droits administrateur. Une fois installé, Ollama tourne en arrière-plan et la commande <code>ollama</code> est disponible dans PowerShell.</p>
+      <p class="dl-row"><a class="btn primary small" href="https://ollama.com/download/OllamaSetup.exe">Télécharger Ollama pour Windows</a></p>
+    </div></li>
     <li><div><h3>Vérifier l’installation</h3>
       <div class="cmd"><div class="cmd-head"><span class="cmd-label" data-os="mac">Terminal · macOS</span><span class="cmd-label" data-os="win">PowerShell · Windows</span><button type="button" class="copy">Copier</button></div><pre><code>ollama --version</code></pre><p class="expect"><b>Résultat attendu :</b> un numéro de version, par exemple <code>ollama version is …</code></p></div>
       <div class="cmd"><div class="cmd-head"><span class="cmd-label" data-os="mac">Terminal · macOS</span><span class="cmd-label" data-os="win">PowerShell · Windows</span><button type="button" class="copy">Copier</button></div><pre><code data-os="mac">curl http://localhost:11434/api/tags</code><code data-os="win">curl.exe http://localhost:11434/api/tags</code></pre><p class="expect"><b>Résultat attendu :</b> une réponse JSON qui commence par <code>{"models":[…</code>. Elle est vide tant qu’aucun modèle n’est téléchargé.</p></div>
@@ -292,7 +307,8 @@ html[data-os="mac"] [data-os="win"],html[data-os="win"] [data-os="mac"]{display:
 <section class="block tint" id="qdrant"><div class="wrap sec-head">
   <div><span class="eyebrow">Étape 5</span><h2>Lancer Qdrant et créer la collection</h2><p class="intro">Qdrant est la base vectorielle. Comme n8n, il tourne dans Docker et n’est accessible que depuis votre ordinateur.</p></div>
   <ol class="steps">
-    <li><div><h3>Créer et démarrer le conteneur Qdrant</h3>
+    <li><div><h3>Créer et démarrer le conteneur Qdrant</h3><p>Docker télécharge l’image de Qdrant au premier lancement. Vous pouvez aussi la télécharger à l’avance :</p>
+      <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell · télécharger l’image Qdrant</span><button type="button" class="copy">Copier</button></div><pre><code>docker pull qdrant/qdrant</code></pre></div>
       <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell · identique sur macOS et Windows</span><button type="button" class="copy">Copier</button></div><pre><code>docker run -d --name qdrant --restart unless-stopped -p 127.0.0.1:6333:6333 -p 127.0.0.1:6334:6334 -v qdrant_data:/qdrant/storage qdrant/qdrant</code></pre></div>
       <ul class="plain">
         <li><code>127.0.0.1:6333</code> : l’interface web et l’API de Qdrant ; <code>6334</code> : un second accès utilisé par certains outils.</li>

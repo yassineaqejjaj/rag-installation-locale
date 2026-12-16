@@ -261,14 +261,14 @@ html[data-os="mac"] [data-os="win"],html[data-os="win"] [data-os="mac"]{display:
         <p>Alternative multilingue, qui gère bien le français : <code>bge-m3</code>. Les deux modèles produisent des vecteurs de <strong>1024</strong> dimensions.</p>
         <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell · optionnel</span><button type="button" class="copy">Copier</button></div><pre><code>ollama pull bge-m3</code></pre></div>
       </div></li>
-      <li><div><h3>Télécharger le modèle de conversation</h3><p>Le workflow utilise <code>qwen3.5:0.8b</code>, un modèle très léger.</p>
-        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell</span><button type="button" class="copy">Copier</button></div><pre><code>ollama pull qwen3.5:0.8b</code></pre></div>
-        <p>Si les réponses vous semblent faibles, vous pouvez essayer un modèle plus grand, puis le choisir dans le nœud du modèle de chat de n8n :</p>
+      <li><div><h3>Télécharger le modèle de conversation</h3><p>Le workflow utilise <code>qwen3:8b</code>.</p>
+        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell</span><button type="button" class="copy">Copier</button></div><pre><code>ollama pull qwen3:8b</code></pre></div>
+        <p>Si votre ordinateur est limité, vous pouvez essayer un modèle plus léger, puis le choisir dans le nœud du modèle de chat de n8n :</p>
         <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell · optionnel</span><button type="button" class="copy">Copier</button></div><pre><code>ollama pull qwen3.5:4b</code></pre></div>
-        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell · optionnel</span><button type="button" class="copy">Copier</button></div><pre><code>ollama pull qwen3:8b</code></pre></div>
+        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell · optionnel</span><button type="button" class="copy">Copier</button></div><pre><code>ollama pull qwen3.5:0.8b</code></pre></div>
       </div></li>
       <li><div><h3>Vérifier les modèles installés</h3>
-        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell</span><button type="button" class="copy">Copier</button></div><pre><code>ollama list</code></pre><p class="expect"><b>Résultat attendu :</b> au minimum <code>mxbai-embed-large:latest</code> et <code>qwen3.5:0.8b</code>.</p></div>
+        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell</span><button type="button" class="copy">Copier</button></div><pre><code>ollama list</code></pre><p class="expect"><b>Résultat attendu :</b> au minimum <code>mxbai-embed-large:latest</code> et <code>qwen3:8b</code>.</p></div>
       </div></li>
     </ol>
     <div style="margin-top:14px;overflow-x:auto">
@@ -277,9 +277,9 @@ html[data-os="mac"] [data-os="win"],html[data-os="win"] [data-os="mac"]{display:
       <tbody>
         <tr><td><b>mxbai-embed-large</b></td><td>Embeddings, utilisé par le workflow · 1024 dimensions</td><td>environ 670 Mo</td></tr>
         <tr><td><b>bge-m3</b></td><td>Embeddings, alternative multilingue · 1024 dimensions</td><td>environ 1,2 Go</td></tr>
-        <tr><td><b>qwen3.5:0.8b</b></td><td>Conversation, utilisé par le workflow</td><td>environ 1,2 Go</td></tr>
-        <tr><td><b>qwen3.5:4b</b></td><td>Conversation, plus grand</td><td>environ 3,4 Go</td></tr>
-        <tr><td><b>qwen3:8b</b></td><td>Conversation, plus grand</td><td>environ 5,2 Go</td></tr>
+        <tr><td><b>qwen3:8b</b></td><td>Conversation, utilisé par le workflow</td><td>environ 5,2 Go</td></tr>
+        <tr><td><b>qwen3.5:4b</b></td><td>Conversation, plus léger</td><td>environ 3,4 Go</td></tr>
+        <tr><td><b>qwen3.5:0.8b</b></td><td>Conversation, très léger</td><td>environ 1,2 Go</td></tr>
       </tbody>
     </table>
     <p class="note">Tailles relevées sur l’installation de référence ; elles peuvent légèrement varier selon les versions.</p>
@@ -315,7 +315,7 @@ html[data-os="mac"] [data-os="win"],html[data-os="win"] [data-os="mac"]{display:
 <section class="block" id="n8n-config"><div class="wrap sec-head">
   <div><span class="eyebrow">Étape 6</span><h2>Relier Ollama et Qdrant dans n8n</h2><p class="intro">n8n tourne dans Docker. Depuis n8n, <code>localhost</code> désigne le conteneur n8n lui-même, pas votre ordinateur. Il faut donc utiliser l’adresse <code>host.docker.internal</code>, qui renvoie vers votre ordinateur.</p></div>
   <ol class="steps">
-    <li><div><h3>Importer le workflow</h3><p>Dans n8n, importez le workflow RAG fourni pendant la formation, puis ouvrez-le.</p></div></li>
+    <li><div><h3>Importer le workflow</h3><p><a class="btn primary small" href="rag-local-workflow.json" download="rag-local-workflow.json">Télécharger le workflow</a></p><p>Dans n8n, ouvrez le menu du workflow, choisissez <strong>Import JSON</strong>, sélectionnez le fichier téléchargé, puis ouvrez le workflow.</p></div></li>
     <li><div><h3>Configurer le compte Ollama</h3><p>Ouvrez un nœud Ollama (modèle de chat ou embeddings), puis le credential « Ollama account » :</p>
       <dl class="kv">
         <dt>Base URL</dt><dd><code>http://host.docker.internal:11434</code></dd>
@@ -323,7 +323,7 @@ html[data-os="mac"] [data-os="win"],html[data-os="win"] [data-os="mac"]{display:
       </dl>
       <p>Enregistrez : n8n teste la connexion.</p>
     </div></li>
-    <li><div><h3>Choisir les modèles Ollama</h3><p>Dans le nœud d’embeddings Ollama, choisissez <code>mxbai-embed-large:latest</code>. Dans le nœud du modèle de chat Ollama, choisissez <code>qwen3.5:0.8b</code>.</p>
+    <li><div><h3>Choisir les modèles Ollama</h3><p>Dans le nœud d’embeddings Ollama, choisissez <code>mxbai-embed-large:latest</code>. Dans le nœud du modèle de chat Ollama, choisissez <code>qwen3:8b</code>.</p>
       <div class="note-box">Si vous changez de modèle d’embeddings, gardez un modèle en 1024 dimensions, ou recréez la collection avec la bonne dimension.</div>
     </div></li>
     <li><div><h3>Configurer le compte Qdrant</h3><p>Ouvrez le nœud Qdrant, puis le credential « Qdrant account » :</p>
@@ -350,7 +350,7 @@ html[data-os="mac"] [data-os="win"],html[data-os="win"] [data-os="mac"]{display:
   <div><span class="eyebrow">Étape 8</span><h2>Utiliser le workflow</h2><p class="intro">Une fois le workflow publié, il s’utilise en deux temps.</p></div>
   <div class="takeaways">
     <div><b>1</b><h3>Ajouter un document</h3><p>Ouvrez le formulaire d’ajout de fichier du workflow et envoyez un PDF. Le workflow le découpe, calcule les embeddings avec <code>mxbai-embed-large</code> et ajoute les morceaux dans la collection <code>leap-training</code>.</p></div>
-    <div><b>2</b><h3>Poser une question</h3><p>Ouvrez le workflow dans n8n et utilisez le chat du nœud « When chat message received ». L’agent cherche les passages utiles dans la collection, puis répond avec <code>qwen3.5:0.8b</code>. Posez des questions sur les documents chargés.</p></div>
+    <div><b>2</b><h3>Poser une question</h3><p>Ouvrez le workflow dans n8n et utilisez le chat du nœud « When chat message received ». L’agent cherche les passages utiles dans la collection, puis répond avec <code>qwen3:8b</code>. Posez des questions sur les documents chargés.</p></div>
   </div>
 </div></section>
 

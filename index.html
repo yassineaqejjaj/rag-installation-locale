@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Installation et configuration · RAG en local</title>
+<meta name="description" content="Procédure d’installation et de configuration de n8n, Ollama, des modèles d’embeddings et de Qdrant en local, sur macOS et Windows, pour la formation RAG.">
+<meta name="theme-color" content="#fefdfb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233c3c43'/%3E%3Ctext x='10' y='46' font-family='Arial' font-size='40' font-weight='bold' fill='%23fa596b'%3Eai%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Même système visuel que la page de référence : traitement éditorial sobre, bordures fines, étiquettes. */
+:root{--bg:#fefdfb;--warm:#f6f2ec;--ink:#3c3c43;--muted:#62626a;--line:#e1ddd8;--poppy:#fa596b;--poppy-dark:#e0475a;--code:#2f2f36}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Montserrat','Inter',system-ui,sans-serif;font-weight:400;font-size:15.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--poppy)}
+a:focus-visible,.btn:focus-visible,button:focus-visible{outline:3px solid var(--poppy);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:.88em;background:var(--warm);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.steps p code,.steps li code,.tool p code,.advice code,.note-box code,.expect code{white-space:normal;overflow-wrap:anywhere}
+header.top{position:sticky;top:0;z-index:10;background:rgba(254,253,251,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header.top .wrap{min-height:68px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.mark{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+.mark i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--poppy);font-style:normal;font-weight:700;font-size:15px}
+.sep{width:1px;height:22px;background:var(--line)}
+.prog{font-size:13px;font-weight:600;white-space:nowrap}.prog small{font-weight:400;color:var(--muted)}
+.os-switch{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:#fff}
+.os-switch button{appearance:none;border:0;background:transparent;color:var(--muted);font:600 13px 'Montserrat',sans-serif;padding:6px 16px;border-radius:999px;cursor:pointer}
+.os-switch button[aria-pressed="true"]{background:var(--poppy);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:12px 22px;font-weight:600;font-size:14.5px;text-decoration:none;border:1px solid transparent;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.btn.primary{background:var(--poppy);color:#fff}.btn.primary:hover{background:var(--poppy-dark)}
+.btn.secondary{background:#fff;color:var(--ink);border-color:rgba(60,60,67,.2)}.btn.secondary:hover{border-color:var(--ink)}
+.btn.small{padding:8px 16px;font-size:13.5px}
+.eyebrow{display:block;color:var(--poppy);font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px}
+h1,h2,h3{color:var(--ink);letter-spacing:-.025em}
+.hero{padding:clamp(40px,7vw,84px) 0 clamp(34px,5vw,56px);border-bottom:1px solid var(--line)}
+.hero h1{margin:0 0 18px;font-size:clamp(34px,5.4vw,60px);line-height:1.04;font-weight:700;max-width:860px}
+.hero h1 span{color:var(--poppy)}
+.hero .lead{margin:0 0 26px;font-size:clamp(16px,1.6vw,18.5px);color:rgba(60,60,67,.82);max-width:760px;font-weight:300}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:30px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:20px;background:#fff;overflow:hidden}
+.facts div{padding:16px 20px;border-right:1px solid var(--line)}
+.facts div:last-child{border-right:0}
+.facts b{display:block;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.facts span{display:block;font-size:15px;font-weight:600;margin-top:2px}
+section.block{padding:clamp(40px,6vw,64px) 0;border-bottom:1px solid var(--line);scroll-margin-top:70px}
+section.block.tint{background:var(--warm)}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:clamp(18px,4vw,48px);align-items:start}
+.sec-head h2{margin:0;font-size:clamp(26px,3.2vw,36px);line-height:1.12;font-weight:700}
+.sec-head p.intro{margin:12px 0 0;color:var(--muted)}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tool{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+.tool .tag{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.tool .tag.rec{color:var(--poppy);border-color:rgba(250,89,107,.4)}
+.tool h3{margin:0 0 6px;font-size:18px;font-weight:600}
+.tool p{margin:0;font-size:14px;color:var(--muted)}
+.tool ul{margin:10px 0 0;padding-left:18px;font-size:14px}
+.tool li{margin:3px 0}
+.tool li::marker{color:var(--muted)}
+.tool.wide{grid-column:1/-1}
+.advice{margin-top:14px;padding:16px 20px;border:1px solid var(--line);border-radius:16px;background:#fff;font-size:14.5px}
+.advice b{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--poppy);font-weight:600;margin-bottom:2px}
+.tint .advice{background:#fff}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px}
+.steps>li::before{content:counter(s);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:17px;color:var(--ink)}
+.steps>li>div,.tool,.takeaways div{min-width:0}
+.steps h3{margin:8px 0 0;font-size:17px;font-weight:600}
+.steps p{margin:4px 0 0;font-size:14.5px;color:var(--muted)}
+.steps p+p{margin-top:8px}
+.steps strong{color:var(--ink);font-weight:600}
+.steps ul.plain{margin:8px 0 0;padding-left:18px;font-size:14.5px;color:var(--muted)}
+.steps ul.plain li{margin:3px 0}
+/* Sommaire des étapes (overview) */
+ol.overview>li{align-items:center}
+ol.overview h3{margin:0}
+ol.overview p{margin:2px 0 0;font-size:14px}
+/* Blocs de commande */
+.cmd{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.cmd-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px 6px 14px;background:#f8f6f3;border-bottom:1px solid var(--line)}
+.cmd-label{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.copy{appearance:none;display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(60,60,67,.2);background:#fff;color:var(--ink);border-radius:999px;padding:5px 13px;font:600 12.5px 'Montserrat',sans-serif;cursor:pointer;transition:border-color .15s,color .15s}
+.copy:hover{border-color:var(--ink)}
+.copy.done{border-color:rgba(250,89,107,.5);color:var(--poppy)}
+.cmd pre{margin:0;padding:13px 16px;background:var(--code);color:#f4f1ec;overflow-x:auto;white-space:pre-wrap;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;tab-size:2}
+.cmd pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit;white-space:pre-wrap}
+.cmd .expect{margin:0;padding:9px 16px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+.cmd .expect b{color:var(--ink);font-weight:600}
+/* Champs de configuration */
+dl.kv{margin:12px 0 0;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:6px 16px;font-size:14.5px;border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:#fff}
+dl.kv dt{color:var(--muted)}
+dl.kv dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+dl.kv dd code{white-space:normal}
+.note-box{margin-top:12px;padding:12px 16px;border-left:3px solid var(--poppy);background:var(--warm);border-radius:0 12px 12px 0;font-size:14px;color:var(--ink)}
+.tint .note-box{background:var(--bg)}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;font-size:14.5px}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f8f6f3;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+td b{font-weight:600}
+.takeaways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.takeaways div{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+.takeaways b{display:block;font-size:28px;font-weight:700;letter-spacing:-.03em;color:var(--ink);line-height:1.1}
+.takeaways h3{margin:6px 0 4px;font-size:16px;font-weight:600}
+.takeaways p{margin:0;font-size:14px;color:var(--muted)}
+.toc{margin:14px 0 0;padding:0;list-style:none;font-size:14px}
+.toc li{margin:4px 0}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.toc a:hover{color:var(--poppy);border-color:var(--poppy)}
+footer{padding:28px 0 40px;font-size:13px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+footer a{color:var(--muted)}
+/* Affichage selon le système choisi */
+html[data-os="mac"] [data-os="win"],html[data-os="win"] [data-os="mac"]{display:none!important}
+@media(max-width:860px){
+  .sec-head{grid-template-columns:1fr}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .facts div:nth-child(2){border-right:0}.facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .tools,.takeaways{grid-template-columns:1fr}
+  .steps>li{grid-template-columns:40px minmax(0,1fr)}
+  .steps>li::before{width:40px;height:40px}
+  header.top .prog small{display:none}
+}
+@media(max-width:520px){
+  .cta .btn{width:100%}
+  th,td{padding:10px 12px}
+  dl.kv{grid-template-columns:1fr;gap:0 0}
+  dl.kv dd{margin-bottom:8px}
+}
+@media print{.os-switch,.copy,header.top{position:static}html[data-os] [data-os]{display:revert!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="mark"><i aria-hidden="true">ai</i> Formation RAG</span>
+  <span class="sep" aria-hidden="true"></span>
+  <span class="prog">Installation et configuration <small>/ Environnement local</small></span>
+  <div class="os-switch" role="group" aria-label="Choisir votre système">
+    <button type="button" data-set-os="mac" aria-pressed="true">macOS</button>
+    <button type="button" data-set-os="win" aria-pressed="false">Windows</button>
+  </div>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <span class="eyebrow">Procédure participant · macOS et Windows</span>
+  <h1>Votre environnement RAG, <span>installé en local.</span></h1>
+  <p class="lead">Pas à pas, sans jargon inutile : installer n8n, Ollama et Qdrant sur votre ordinateur, télécharger les modèles d’IA et d’embeddings, puis relier le tout pour construire un chatbot qui répond à partir de vos documents. Chaque commande a un bouton <strong>Copier</strong> : collez-la dans votre terminal, sans rien retaper.</p>
+  <div class="cta">
+    <a class="btn primary" href="#parcours">Voir les étapes</a>
+    <a class="btn secondary" href="#depannage">Un problème ? Dépannage</a>
+  </div>
+  <div class="facts">
+    <div><b>Pour</b><span>Product managers, designers</span></div>
+    <div><b>Systèmes</b><span>macOS et Windows</span></div>
+    <div><b>Outils</b><span>Docker, n8n, Ollama, Qdrant</span></div>
+    <div><b>Données</b><span>Tout reste sur votre ordinateur</span></div>
+  </div>
+</div></section>
+
+<section class="block tint" id="preparer"><div class="wrap sec-head">
+  <div><span class="eyebrow">Avant de commencer</span><h2>Ce qu’il vous faut</h2><p class="intro">Quatre briques, toutes gratuites et installées sur votre ordinateur. Aucune clé API n’est nécessaire.</p>
+    <ul class="toc" aria-label="Sommaire">
+      <li><a href="#docker">1. Docker Desktop</a></li>
+      <li><a href="#n8n">2. n8n</a></li>
+      <li><a href="#ollama">3. Ollama</a></li>
+      <li><a href="#embeddings">4. Modèles d’embeddings</a></li>
+      <li><a href="#qdrant">5. Qdrant et la collection</a></li>
+      <li><a href="#n8n-config">6. Relier le tout dans n8n</a></li>
+      <li><a href="#verifier">7. Vérifier</a></li>
+      <li><a href="#utiliser">8. Utiliser le workflow</a></li>
+      <li><a href="#quotidien">Arrêter et relancer</a></li>
+      <li><a href="#depannage">Dépannage</a></li>
+    </ul>
+  </div>
+  <div>
+    <div class="tools">
+      <div class="tool"><span class="tag rec">Orchestration</span><h3>n8n</h3><p>L’outil visuel où l’on assemble le workflow RAG : charger un PDF, le découper, l’indexer, puis répondre aux questions. Il tourne dans Docker.</p></div>
+      <div class="tool"><span class="tag rec">Modèles d’IA</span><h3>Ollama</h3><p>Fait tourner les modèles d’IA en local : le modèle de conversation et les modèles d’embeddings. Il s’installe comme une application.</p></div>
+      <div class="tool"><span class="tag rec">Base vectorielle</span><h3>Qdrant</h3><p>Stocke les morceaux de vos documents sous forme de vecteurs et retrouve les passages les plus proches d’une question. Il tourne dans Docker.</p></div>
+      <div class="tool"><span class="tag">Prérequis</span><h3>Docker Desktop</h3><p>Permet de faire tourner n8n et Qdrant dans des « conteneurs », sans rien installer d’autre sur votre système.</p></div>
+      <div class="tool wide"><span class="tag">À savoir</span><h3>Embeddings : de quoi parle-t-on ?</h3><p>Un embedding transforme un texte en une liste de nombres (un vecteur) qui représente son sens. Deux textes proches par le sens ont des vecteurs proches. C’est ce qui permet à Qdrant de retrouver les bons passages. Dans cette formation, chaque vecteur compte <strong>1024</strong> dimensions.</p></div>
+    </div>
+    <div class="advice"><b>Choisissez votre système</b>En haut de la page, sélectionnez <strong>macOS</strong> ou <strong>Windows</strong> : les consignes et les commandes s’adaptent. Sur macOS, ouvrez l’application <strong>Terminal</strong> (Applications › Utilitaires, ou recherchez « Terminal » avec Spotlight). Sur Windows, ouvrez <strong>PowerShell</strong> (menu Démarrer, recherchez « PowerShell »).</div>
+  </div>
+</div></section>
+
+<section class="block" id="parcours"><div class="wrap sec-head">
+  <div><span class="eyebrow">Par où commencer</span><h2>Huit étapes, dans l’ordre</h2><p class="intro">Suivez les étapes de 1 à 8. À la fin de chacune, une vérification vous confirme que tout fonctionne avant de passer à la suivante.</p></div>
+  <ol class="steps overview">
+    <li><div><h3>Installer et démarrer Docker Desktop</h3><p>Le socle qui fait tourner n8n et Qdrant.</p></div></li>
+    <li><div><h3>Lancer n8n</h3><p>Une commande Docker, puis ouvrir <code>http://localhost:5678</code>.</p></div></li>
+    <li><div><h3>Installer Ollama</h3><p>L’application qui exécute les modèles en local.</p></div></li>
+    <li><div><h3>Télécharger les modèles</h3><p>Le modèle d’embeddings et le modèle de conversation.</p></div></li>
+    <li><div><h3>Lancer Qdrant et créer la collection</h3><p>La collection <code>leap-training</code>, en 1024 dimensions.</p></div></li>
+    <li><div><h3>Relier Ollama et Qdrant dans n8n</h3><p>Les bonnes adresses depuis n8n : <code>host.docker.internal</code>.</p></div></li>
+    <li><div><h3>Vérifier l’ensemble</h3><p>Trois commandes de contrôle.</p></div></li>
+    <li><div><h3>Utiliser le workflow</h3><p>Charger un PDF, puis poser vos questions.</p></div></li>
+  </ol>
+</div></section>
+
+<section class="block tint" id="docker"><div class="wrap sec-head">
+  <div><span class="eyebrow">Étape 1</span><h2>Installer et démarrer Docker Desktop</h2><p class="intro">Docker Desktop doit être ouvert chaque fois que vous utilisez n8n ou Qdrant.</p></div>
+  <ol class="steps">
+    <li data-os="mac"><div><h3>Télécharger Docker Desktop pour Mac</h3><p>Téléchargez l’installeur correspondant à votre Mac sur <a href="https://www.docker.com/products/docker-desktop/">docker.com/products/docker-desktop</a> : <em>Mac with Apple silicon</em> pour les Mac M1, M2, M3, M4…, <em>Mac with Intel chip</em> pour les plus anciens. Pour connaître votre puce : menu Pomme › À propos de ce Mac.</p></div></li>
+    <li data-os="win"><div><h3>Télécharger Docker Desktop pour Windows</h3><p>Téléchargez l’installeur sur <a href="https://www.docker.com/products/docker-desktop/">docker.com/products/docker-desktop</a> (version Windows, AMD64).</p></div></li>
+    <li data-os="mac"><div><h3>Installer l’application</h3><p>Ouvrez le fichier <code>.dmg</code> téléchargé, puis glissez <strong>Docker</strong> dans le dossier <strong>Applications</strong>.</p></div></li>
+    <li data-os="win"><div><h3>Installer l’application</h3><p>Lancez <code>Docker Desktop Installer.exe</code> et suivez l’assistant en gardant les options proposées (WSL 2). Redémarrez l’ordinateur si l’installeur le demande.</p></div></li>
+    <li><div><h3>Démarrer Docker Desktop</h3><p data-os="mac">Ouvrez <strong>Docker</strong> depuis le dossier Applications (ou avec Spotlight). Acceptez les conditions, puis attendez que l’icône de Docker dans la barre de menus indique que Docker est démarré.</p><p data-os="win">Ouvrez <strong>Docker Desktop</strong> depuis le menu Démarrer. Acceptez les conditions, puis attendez que Docker indique qu’il est démarré (<em>Engine running</em>).</p></div></li>
+    <li><div><h3>Vérifier que Docker répond</h3><p>Dans le terminal, lancez :</p>
+      <div class="cmd"><div class="cmd-head"><span class="cmd-label" data-os="mac">Terminal · macOS</span><span class="cmd-label" data-os="win">PowerShell · Windows</span><button type="button" class="copy">Copier</button></div><pre><code>docker version</code></pre><p class="expect"><b>Résultat attendu :</b> deux blocs, « Client » et « Server ». Si « Server » manque ou qu’une erreur de connexion s’affiche, Docker Desktop n’est pas encore démarré.</p></div>
+    </div></li>
+  </ol>
+</div></section>
+
+<section class="block" id="n8n"><div class="wrap sec-head">
+  <div><span class="eyebrow">Étape 2</span><h2>Lancer n8n</h2><p class="intro">n8n est lancé dans Docker, accessible uniquement depuis votre ordinateur. La version utilisée pour préparer cette procédure est la 3.6.5.</p></div>
+  <ol class="steps">
+    <li><div><h3>Créer et démarrer le conteneur n8n</h3><p>Copiez cette commande et collez-la dans le terminal. Au premier lancement, Docker télécharge l’image de n8n, ce qui peut prendre quelques minutes.</p>
+      <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell · identique sur macOS et Windows</span><button type="button" class="copy">Copier</button></div><pre><code>docker run -d --name n8n --restart unless-stopped -p 127.0.0.1:5678:5678 -e GENERIC_TIMEZONE=Europe/Paris -e TZ=Europe/Paris -e N8N_SECURE_COOKIE=false -v n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n</code></pre></div>
+      <ul class="plain">
+        <li><code>--name n8n</code> : le nom du conteneur.</li>
+        <li><code>-p 127.0.0.1:5678:5678</code> : n8n n’est joignable que depuis votre ordinateur.</li>
+        <li><code>-v n8n_data:/home/node/.n8n</code> : vos workflows sont conservés dans le volume <code>n8n_data</code>, même si le conteneur est arrêté ou recréé.</li>
+        <li><code>GENERIC_TIMEZONE</code> et <code>TZ</code> : le fuseau horaire Europe/Paris.</li>
+        <li><code>N8N_SECURE_COOKIE=false</code> : évite le message « secure cookie » quand on ouvre n8n en <code>http://localhost</code>, en particulier dans Safari.</li>
+        <li><code>--restart unless-stopped</code> : n8n redémarre tout seul avec Docker.</li>
+      </ul>
+    </div></li>
+    <li><div><h3>Vérifier que n8n tourne</h3>
+      <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell</span><button type="button" class="copy">Copier</button></div><pre><code>docker ps</code></pre><p class="expect"><b>Résultat attendu :</b> une ligne avec le conteneur <code>n8n</code>, le statut <code>Up</code> et le port <code>127.0.0.1:5678-&gt;5678/tcp</code>.</p></div>
+    </div></li>
+    <li><div><h3>Ouvrir n8n</h3><p>Dans votre navigateur, ouvrez <a href="http://localhost:5678">http://localhost:5678</a>. À la première ouverture, n8n vous demande de créer votre compte propriétaire (e-mail et mot de passe de votre choix, enregistrés uniquement en local).</p>
+      <div class="note-box">Écrivez bien <strong>localhost</strong> dans l’adresse, pas une adresse IP.</div>
+    </div></li>
+  </ol>
+</div></section>
+
+<section class="block tint" id="ollama"><div class="wrap sec-head">
+  <div><span class="eyebrow">Étape 3</span><h2>Installer Ollama</h2><p class="intro">Ollama fait tourner les modèles d’IA sur votre ordinateur. Son API est disponible sur <code>http://localhost:11434</code>. La version utilisée pour préparer cette procédure est la 0.40.14.</p></div>
+  <ol class="steps">
+    <li data-os="mac"><div><h3>Télécharger et installer Ollama</h3><p>Téléchargez Ollama sur <a href="https://ollama.com/download">ollama.com/download</a>, ouvrez le fichier et placez <strong>Ollama</strong> dans Applications. Lancez ensuite l’application : son icône apparaît dans la barre de menus.</p></div></li>
+    <li data-os="win"><div><h3>Télécharger et installer Ollama</h3><p>Téléchargez <code>OllamaSetup.exe</code> sur <a href="https://ollama.com/download">ollama.com/download</a> et lancez-le. L’installation ne demande pas de droits administrateur. Une fois installé, Ollama tourne en arrière-plan et la commande <code>ollama</code> est disponible dans PowerShell.</p></div></li>
+    <li><div><h3>Vérifier l’installation</h3>
+      <div class="cmd"><div class="cmd-head"><span class="cmd-label" data-os="mac">Terminal · macOS</span><span class="cmd-label" data-os="win">PowerShell · Windows</span><button type="button" class="copy">Copier</button></div><pre><code>ollama --version</code></pre><p class="expect"><b>Résultat attendu :</b> un numéro de version, par exemple <code>ollama version is …</code></p></div>
+      <div class="cmd"><div class="cmd-head"><span class="cmd-label" data-os="mac">Terminal · macOS</span><span class="cmd-label" data-os="win">PowerShell · Windows</span><button type="button" class="copy">Copier</button></div><pre><code data-os="mac">curl http://localhost:11434/api/tags</code><code data-os="win">curl.exe http://localhost:11434/api/tags</code></pre><p class="expect"><b>Résultat attendu :</b> une réponse JSON qui commence par <code>{"models":[…</code>. Elle est vide tant qu’aucun modèle n’est téléchargé.</p></div>
+      <p data-os="win">Sous Windows, tapez bien <code>curl.exe</code> : dans PowerShell, <code>curl</code> seul ne se comporte pas comme la commande curl habituelle.</p>
+      <p data-os="win">Si PowerShell répond que la commande <code>ollama</code> est introuvable juste après l’installation, fermez PowerShell et rouvrez-le.</p>
+    </div></li>
+  </ol>
+</div></section>
+
+<section class="block" id="embeddings"><div class="wrap sec-head">
+  <div><span class="eyebrow">Étape 4</span><h2>Télécharger les modèles</h2><p class="intro">Il faut deux types de modèles : un modèle d’embeddings, qui transforme les textes en vecteurs, et un modèle de conversation, qui rédige les réponses.</p></div>
+  <div>
+    <ol class="steps">
+      <li><div><h3>Télécharger le modèle d’embeddings</h3><p>Le workflow de la formation utilise <code>mxbai-embed-large</code>.</p>
+        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell</span><button type="button" class="copy">Copier</button></div><pre><code>ollama pull mxbai-embed-large</code></pre></div>
+        <p>Alternative multilingue, qui gère bien le français : <code>bge-m3</code>. Les deux modèles produisent des vecteurs de <strong>1024</strong> dimensions.</p>
+        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell · optionnel</span><button type="button" class="copy">Copier</button></div><pre><code>ollama pull bge-m3</code></pre></div>
+      </div></li>
+      <li><div><h3>Télécharger le modèle de conversation</h3><p>Le workflow utilise <code>qwen3.5:0.8b</code>, un modèle très léger.</p>
+        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell</span><button type="button" class="copy">Copier</button></div><pre><code>ollama pull qwen3.5:0.8b</code></pre></div>
+        <p>Si les réponses vous semblent faibles, vous pouvez essayer un modèle plus grand, puis le choisir dans le nœud du modèle de chat de n8n :</p>
+        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell · optionnel</span><button type="button" class="copy">Copier</button></div><pre><code>ollama pull qwen3.5:4b</code></pre></div>
+        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell · optionnel</span><button type="button" class="copy">Copier</button></div><pre><code>ollama pull qwen3:8b</code></pre></div>
+      </div></li>
+      <li><div><h3>Vérifier les modèles installés</h3>
+        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell</span><button type="button" class="copy">Copier</button></div><pre><code>ollama list</code></pre><p class="expect"><b>Résultat attendu :</b> au minimum <code>mxbai-embed-large:latest</code> et <code>qwen3.5:0.8b</code>.</p></div>
+      </div></li>
+    </ol>
+    <div style="margin-top:14px;overflow-x:auto">
+    <table>
+      <thead><tr><th>Modèle</th><th>Rôle</th><th>Taille sur le disque</th></tr></thead>
+      <tbody>
+        <tr><td><b>mxbai-embed-large</b></td><td>Embeddings, utilisé par le workflow · 1024 dimensions</td><td>environ 670 Mo</td></tr>
+        <tr><td><b>bge-m3</b></td><td>Embeddings, alternative multilingue · 1024 dimensions</td><td>environ 1,2 Go</td></tr>
+        <tr><td><b>qwen3.5:0.8b</b></td><td>Conversation, utilisé par le workflow</td><td>environ 1,2 Go</td></tr>
+        <tr><td><b>qwen3.5:4b</b></td><td>Conversation, plus grand</td><td>environ 3,4 Go</td></tr>
+        <tr><td><b>qwen3:8b</b></td><td>Conversation, plus grand</td><td>environ 5,2 Go</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Tailles relevées sur l’installation de référence ; elles peuvent légèrement varier selon les versions.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="block tint" id="qdrant"><div class="wrap sec-head">
+  <div><span class="eyebrow">Étape 5</span><h2>Lancer Qdrant et créer la collection</h2><p class="intro">Qdrant est la base vectorielle. Comme n8n, il tourne dans Docker et n’est accessible que depuis votre ordinateur.</p></div>
+  <ol class="steps">
+    <li><div><h3>Créer et démarrer le conteneur Qdrant</h3>
+      <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell · identique sur macOS et Windows</span><button type="button" class="copy">Copier</button></div><pre><code>docker run -d --name qdrant --restart unless-stopped -p 127.0.0.1:6333:6333 -p 127.0.0.1:6334:6334 -v qdrant_data:/qdrant/storage qdrant/qdrant</code></pre></div>
+      <ul class="plain">
+        <li><code>127.0.0.1:6333</code> : l’interface web et l’API de Qdrant ; <code>6334</code> : un second accès utilisé par certains outils.</li>
+        <li><code>qdrant_data</code> : le volume qui conserve vos collections.</li>
+      </ul>
+    </div></li>
+    <li><div><h3>Vérifier que Qdrant répond</h3>
+      <div class="cmd"><div class="cmd-head"><span class="cmd-label" data-os="mac">Terminal · macOS</span><span class="cmd-label" data-os="win">PowerShell · Windows</span><button type="button" class="copy">Copier</button></div><pre><code data-os="mac">curl http://localhost:6333/collections</code><code data-os="win">curl.exe http://localhost:6333/collections</code></pre><p class="expect"><b>Résultat attendu :</b> <code>{"result":{"collections":[]},"status":"ok",…}</code>. La liste est vide : aucune collection n’existe encore.</p></div>
+    </div></li>
+    <li><div><h3>Créer la collection dans le tableau de bord</h3><p>Ouvrez <a href="http://localhost:6333/dashboard">http://localhost:6333/dashboard</a> et créez une nouvelle collection avec ces réglages :</p>
+      <dl class="kv">
+        <dt>Nom</dt><dd><code>leap-training</code></dd>
+        <dt>Type de vecteurs</dt><dd>Simple Single embedding</dd>
+        <dt>Dimensions</dt><dd><strong>1024</strong> (à saisir : cette valeur n’est pas proposée dans la liste)</dd>
+        <dt>Distance</dt><dd>Cosine</dd>
+      </dl>
+      <div class="note-box">La dimension doit être exactement celle du modèle d’embeddings : <strong>1024</strong> pour <code>mxbai-embed-large</code> comme pour <code>bge-m3</code>.</div>
+    </div></li>
+  </ol>
+</div></section>
+
+<section class="block" id="n8n-config"><div class="wrap sec-head">
+  <div><span class="eyebrow">Étape 6</span><h2>Relier Ollama et Qdrant dans n8n</h2><p class="intro">n8n tourne dans Docker. Depuis n8n, <code>localhost</code> désigne le conteneur n8n lui-même, pas votre ordinateur. Il faut donc utiliser l’adresse <code>host.docker.internal</code>, qui renvoie vers votre ordinateur.</p></div>
+  <ol class="steps">
+    <li><div><h3>Importer le workflow</h3><p>Dans n8n, importez le workflow RAG fourni pendant la formation, puis ouvrez-le.</p></div></li>
+    <li><div><h3>Configurer le compte Ollama</h3><p>Ouvrez un nœud Ollama (modèle de chat ou embeddings), puis le credential « Ollama account » :</p>
+      <dl class="kv">
+        <dt>Base URL</dt><dd><code>http://host.docker.internal:11434</code></dd>
+        <dt>API Key</dt><dd>laisser vide</dd>
+      </dl>
+      <p>Enregistrez : n8n teste la connexion.</p>
+    </div></li>
+    <li><div><h3>Choisir les modèles Ollama</h3><p>Dans le nœud d’embeddings Ollama, choisissez <code>mxbai-embed-large:latest</code>. Dans le nœud du modèle de chat Ollama, choisissez <code>qwen3.5:0.8b</code>.</p>
+      <div class="note-box">Si vous changez de modèle d’embeddings, gardez un modèle en 1024 dimensions, ou recréez la collection avec la bonne dimension.</div>
+    </div></li>
+    <li><div><h3>Configurer le compte Qdrant</h3><p>Ouvrez le nœud Qdrant, puis le credential « Qdrant account » :</p>
+      <dl class="kv">
+        <dt>URL</dt><dd><code>http://host.docker.internal:6333</code></dd>
+        <dt>API Key</dt><dd>laisser vide</dd>
+      </dl>
+    </div></li>
+    <li><div><h3>Choisir la collection</h3><p>Dans le champ « Qdrant Collection » du nœud Qdrant, choisissez <code>leap-training</code>.</p></div></li>
+  </ol>
+</div></section>
+
+<section class="block tint" id="verifier"><div class="wrap sec-head">
+  <div><span class="eyebrow">Étape 7</span><h2>Vérifier l’ensemble</h2><p class="intro">Ces trois commandes confirment que les briques locales répondent.</p></div>
+  <div>
+    <div class="cmd"><div class="cmd-head"><span class="cmd-label" data-os="mac">Terminal · macOS · Ollama répond</span><span class="cmd-label" data-os="win">PowerShell · Windows · Ollama répond</span><button type="button" class="copy">Copier</button></div><pre><code data-os="mac">curl http://localhost:11434/api/tags</code><code data-os="win">curl.exe http://localhost:11434/api/tags</code></pre></div>
+    <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell · modèles installés</span><button type="button" class="copy">Copier</button></div><pre><code>ollama list</code></pre></div>
+    <div class="cmd"><div class="cmd-head"><span class="cmd-label" data-os="mac">Terminal · macOS · Qdrant et ses collections</span><span class="cmd-label" data-os="win">PowerShell · Windows · Qdrant et ses collections</span><button type="button" class="copy">Copier</button></div><pre><code data-os="mac">curl http://localhost:6333/collections</code><code data-os="win">curl.exe http://localhost:6333/collections</code></pre><p class="expect"><b>Résultat attendu :</b> la liste contient maintenant <code>leap-training</code>.</p></div>
+    <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell · conteneurs démarrés</span><button type="button" class="copy">Copier</button></div><pre><code>docker ps</code></pre><p class="expect"><b>Résultat attendu :</b> les conteneurs <code>n8n</code> et <code>qdrant</code> avec le statut <code>Up</code>.</p></div>
+  </div>
+</div></section>
+
+<section class="block" id="utiliser"><div class="wrap sec-head">
+  <div><span class="eyebrow">Étape 8</span><h2>Utiliser le workflow</h2><p class="intro">Une fois le workflow publié, il s’utilise en deux temps.</p></div>
+  <div class="takeaways">
+    <div><b>1</b><h3>Ajouter un document</h3><p>Ouvrez le formulaire d’ajout de fichier du workflow et envoyez un PDF. Le workflow le découpe, calcule les embeddings avec <code>mxbai-embed-large</code> et ajoute les morceaux dans la collection <code>leap-training</code>.</p></div>
+    <div><b>2</b><h3>Poser une question</h3><p>Ouvrez le workflow dans n8n et utilisez le chat du nœud « When chat message received ». L’agent cherche les passages utiles dans la collection, puis répond avec <code>qwen3.5:0.8b</code>. Posez des questions sur les documents chargés.</p></div>
+  </div>
+</div></section>
+
+<section class="block tint" id="quotidien"><div class="wrap sec-head">
+  <div><span class="eyebrow">Au quotidien</span><h2>Arrêter et relancer</h2><p class="intro">Vos données restent dans les volumes <code>n8n_data</code> et <code>qdrant_data</code>. Pensez à ouvrir Docker Desktop et Ollama avant de relancer.</p></div>
+  <div>
+    <div class="tools">
+      <div class="tool"><span class="tag">n8n</span><h3>Arrêter / relancer n8n</h3>
+        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Arrêter</span><button type="button" class="copy">Copier</button></div><pre><code>docker stop n8n</code></pre></div>
+        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Relancer</span><button type="button" class="copy">Copier</button></div><pre><code>docker start n8n</code></pre></div>
+      </div>
+      <div class="tool"><span class="tag">Qdrant</span><h3>Arrêter / relancer Qdrant</h3>
+        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Arrêter</span><button type="button" class="copy">Copier</button></div><pre><code>docker stop qdrant</code></pre></div>
+        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Relancer</span><button type="button" class="copy">Copier</button></div><pre><code>docker start qdrant</code></pre></div>
+      </div>
+    </div>
+    <div class="advice"><b>Ne relancez pas la commande docker run</b>Elle sert uniquement à la première installation. Si vous la relancez, Docker répond que le nom du conteneur est déjà utilisé : utilisez simplement <code>docker start</code>.</div>
+  </div>
+</div></section>
+
+<section class="block" id="depannage"><div class="wrap sec-head">
+  <div><span class="eyebrow">Dépannage</span><h2>Les problèmes les plus fréquents</h2><p class="intro">Si quelque chose bloque, commencez par vérifier que Docker Desktop et Ollama sont ouverts.</p></div>
+  <div>
+    <div class="tools">
+      <div class="tool"><span class="tag">n8n</span><h3>« Your n8n server is configured to use a secure cookie »</h3><p>n8n refuse le cookie de connexion parce que la page est ouverte en <code>http</code>, surtout dans Safari. Vérifiez que le conteneur a été créé avec <code>N8N_SECURE_COOKIE=false</code>, puis ouvrez <a href="http://localhost:5678/">http://localhost:5678/</a> et rechargez complètement la page.</p>
+        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Vérifier le réglage</span><button type="button" class="copy">Copier</button></div><pre><code>docker inspect n8n --format "{{range .Config.Env}}{{println .}}{{end}}"</code></pre><p class="expect"><b>Résultat attendu :</b> une ligne <code>N8N_SECURE_COOKIE=false</code>.</p></div>
+      </div>
+      <div class="tool"><span class="tag">Connexion</span><h3>n8n n’arrive pas à joindre Ollama ou Qdrant</h3><p>Dans les credentials n8n, l’adresse ne doit pas être <code>localhost</code>. Remplacez-la par <code>http://host.docker.internal:11434</code> pour Ollama et <code>http://host.docker.internal:6333</code> pour Qdrant. Dans votre navigateur ou votre terminal, en revanche, <code>localhost</code> reste la bonne adresse.</p></div>
+      <div class="tool"><span class="tag">Embeddings</span><h3>Le modèle d’embeddings est introuvable</h3><p>Le nœud Embeddings Ollama affiche <code>mxbai-embed-large:latest</code> par défaut, même si le modèle n’est pas installé. Vérifiez avec <code>ollama list</code> ; s’il manque, téléchargez-le, puis rouvrez la liste du nœud.</p>
+        <div class="cmd"><div class="cmd-head"><span class="cmd-label">Terminal / PowerShell</span><button type="button" class="copy">Copier</button></div><pre><code>ollama pull mxbai-embed-large</code></pre></div>
+      </div>
+      <div class="tool"><span class="tag">Qdrant</span><h3>Erreur de dimension des vecteurs</h3><p>Si Qdrant signale que la taille du vecteur ne correspond pas, la collection n’a pas la dimension du modèle d’embeddings. Avec <code>mxbai-embed-large</code> ou <code>bge-m3</code>, la collection doit être en <strong>1024</strong> dimensions. Les valeurs 512, 1536 ou 3072 proposées par le tableau de bord ne conviennent pas : recréez la collection en saisissant 1024.</p></div>
+      <div class="tool wide"><span class="tag">Docker</span><h3>« Cannot connect to the Docker daemon »</h3><p>Docker Desktop n’est pas démarré. Ouvrez-le, attendez qu’il soit prêt, puis relancez la commande.</p></div>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Formation RAG · Procédure d’installation et de configuration de l’environnement local.</span>
+  <a href="#">Retour en haut</a>
+</div></footer>
+
+<script>
+(function(){
+  // Choix du système : mémorisé dans le navigateur, sinon détecté.
+  var root=document.documentElement, KEY='rag-os';
+  function apply(os){
+    root.setAttribute('data-os',os);
+    document.querySelectorAll('[data-set-os]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-set-os')===os));});
+    try{localStorage.setItem(KEY,os);}catch(e){}
+  }
+  var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+  var detected=/Win/i.test(navigator.platform||navigator.userAgent)?'win':'mac';
+  apply(saved==='mac'||saved==='win'?saved:detected);
+  document.querySelectorAll('[data-set-os]').forEach(function(b){b.addEventListener('click',function(){apply(b.getAttribute('data-set-os'));});});
+
+  // Boutons Copier : copient la commande visible.
+  function fallback(text){
+    var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);return ok;
+  }
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var pre=btn.closest('.cmd').querySelector('pre');
+      var codes=[].slice.call(pre.querySelectorAll('code')).filter(function(c){return c.offsetParent!==null;});
+      var text=(codes.length?codes.map(function(c){return c.textContent;}).join('\n'):pre.textContent).trim();
+      function done(){btn.classList.add('done');btn.textContent='Copié ✓';setTimeout(function(){btn.classList.remove('done');btn.textContent='Copier';},1800);}
+      if(fallback(text)){done();return;}
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,function(){});}
+    });
+  });
+})();
+</script>
+</body>
+</html>
